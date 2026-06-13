@@ -1,0 +1,68 @@
+{
+  "id": "iso",
+  "name": "ISO/IEC 27001",
+  "version": "2022",
+  "category": "Audit",
+  "owner": "ISMS Manager",
+  "tags": ["isms", "audit", "risk treatment", "soa"],
+  "executiveSummary": "ISO 27001 establishes an information security management system that ties leadership, risk treatment, controls, audits, and continual improvement together.",
+  "architecture": {
+    "nodes": [
+      { "id": "scope", "label": "ISMS Scope", "layer": "Strategy" },
+      { "id": "risk", "label": "Risk Register", "layer": "Platform" },
+      { "id": "soa", "label": "Statement of Applicability", "layer": "Controls" },
+      { "id": "audit", "label": "Audit Evidence", "layer": "Evidence" }
+    ],
+    "edges": [{ "from": "scope", "to": "risk" }, { "from": "risk", "to": "soa" }, { "from": "soa", "to": "audit" }]
+  },
+  "controls": [
+    {
+      "id": "ISO-A.5.15",
+      "title": "Access Control",
+      "domain": "Identity",
+      "severity": "Critical",
+      "maturity": "Managed",
+      "owner": "Identity Team",
+      "summary": "Grant, review, and revoke access according to business need and risk.",
+      "evidence": ["Access policy", "Quarterly review", "Joiner-mover-leaver report"],
+      "mappings": { "NIST": ["PR.AA"], "SOC2": ["CC6.2"], "PCI DSS": ["7"] },
+      "implementation": ["Define RBAC", "Automate JML", "Review privileged roles"],
+      "automatedChecks": ["Detect dormant privileged accounts", "Find access without manager approval"],
+      "devsecopsExamples": ["Require least privilege IAM diffs in pull requests"],
+      "aiPrompts": ["Explain excessive permissions and propose least-privilege changes."]
+    },
+    {
+      "id": "ISO-A.8.15",
+      "title": "Logging",
+      "domain": "Monitoring",
+      "severity": "High",
+      "maturity": "Managed",
+      "owner": "Security Operations",
+      "summary": "Produce, protect, monitor, and retain logs needed for detection, investigations, and compliance.",
+      "evidence": ["Log retention policy", "SIEM source list", "Alert tuning records"],
+      "mappings": { "NIST": ["DE.CM"], "SOC2": ["CC7.2"], "CIS": ["8"] },
+      "implementation": ["Define source coverage", "Protect log integrity", "Monitor ingestion failures"],
+      "automatedChecks": ["Detect missing critical log sources", "Alert on disabled audit trails"],
+      "devsecopsExamples": ["Block production deploys without audit logging enabled"],
+      "aiPrompts": ["Identify missing log evidence for an audit request."]
+    }
+  ],
+  "complianceMapping": { "NIST CSF": ["PR.AA", "DE.CM"], "SOC2": ["CC6", "CC7"], "CIS": ["5", "8"] },
+  "riskMatrix": [
+    { "scenario": "Privileged access not reviewed", "likelihood": 4, "impact": 5, "treatment": "Automate review campaigns and revoke stale grants." },
+    { "scenario": "Audit log gaps", "likelihood": 3, "impact": 4, "treatment": "Monitor ingestion coverage and enforce deployment guardrails." }
+  ],
+  "implementationGuide": ["Confirm ISMS scope.", "Maintain a risk treatment plan.", "Keep Statement of Applicability linked to live evidence."],
+  "automatedChecks": ["Control owner assignment", "Evidence freshness", "Risk treatment overdue status"],
+  "devsecopsExamples": ["Evidence artifacts attached to release records", "Audit-ready control status dashboards"],
+  "aiAssistant": {
+    "role": "An ISMS copilot that helps prepare audit evidence, control narratives, and risk treatment updates.",
+    "starterPrompts": ["Draft a Statement of Applicability entry", "Summarize evidence freshness", "Map this control to NIST"],
+    "guardrails": ["Preserve audit traceability", "Do not fabricate evidence", "Show confidence level"]
+  },
+  "learningObjectives": ["Understand ISMS lifecycle.", "Connect risks to controls.", "Prepare audit-ready evidence."],
+  "assessmentQuestions": [
+    { "question": "Is the Statement of Applicability current?", "answer": "It should reflect selected controls, justification, and implementation state." },
+    { "question": "Are internal audits tracked to closure?", "answer": "Findings should have owners, dates, and corrective actions." }
+  ]
+}

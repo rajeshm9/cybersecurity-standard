@@ -1,0 +1,68 @@
+{
+  "id": "soc2",
+  "name": "SOC 2 Trust Services Criteria",
+  "version": "2022",
+  "category": "Audit",
+  "owner": "Compliance",
+  "tags": ["trust", "audit", "security", "availability", "confidentiality"],
+  "executiveSummary": "SOC 2 turns trust principles into auditable criteria for controls over security, availability, confidentiality, processing integrity, and privacy.",
+  "architecture": {
+    "nodes": [
+      { "id": "criteria", "label": "Trust Criteria", "layer": "Strategy" },
+      { "id": "systems", "label": "In-Scope Systems", "layer": "Platform" },
+      { "id": "controls", "label": "Control Activities", "layer": "Controls" },
+      { "id": "samples", "label": "Audit Samples", "layer": "Evidence" }
+    ],
+    "edges": [{ "from": "criteria", "to": "systems" }, { "from": "systems", "to": "controls" }, { "from": "controls", "to": "samples" }]
+  },
+  "controls": [
+    {
+      "id": "SOC2-CC6.1",
+      "title": "Logical Access Controls",
+      "domain": "Identity",
+      "severity": "Critical",
+      "maturity": "Managed",
+      "owner": "IT Compliance",
+      "summary": "Restrict logical access to systems, data, and infrastructure using approved authorization processes.",
+      "evidence": ["Access request samples", "Termination report", "MFA configuration"],
+      "mappings": { "ISO": ["A.5.15"], "NIST": ["PR.AA"], "PCI DSS": ["7", "8"] },
+      "implementation": ["Use SSO and MFA", "Approve access before grant", "Remove access on termination"],
+      "automatedChecks": ["Users without MFA", "Access grants missing ticket ID"],
+      "devsecopsExamples": ["Privileged infrastructure access via short-lived roles"],
+      "aiPrompts": ["Prepare access review exceptions for auditor follow-up."]
+    },
+    {
+      "id": "SOC2-CC7.2",
+      "title": "Security Monitoring",
+      "domain": "Monitoring",
+      "severity": "High",
+      "maturity": "Optimized",
+      "owner": "SOC",
+      "summary": "Monitor system components and security events to identify anomalies and potential security incidents.",
+      "evidence": ["Alert catalog", "Case samples", "SIEM source coverage"],
+      "mappings": { "ISO": ["A.8.15"], "NIST": ["DE.CM"], "CIS": ["8"] },
+      "implementation": ["Define monitoring use cases", "Tune alert quality", "Track investigation outcomes"],
+      "automatedChecks": ["Critical source ingestion", "Alert closure SLA"],
+      "devsecopsExamples": ["Detection-as-code tests in CI"],
+      "aiPrompts": ["Summarize a month of alert outcomes and noisy rules."]
+    }
+  ],
+  "complianceMapping": { "ISO 27001": ["A.5.15", "A.8.15"], "NIST CSF": ["PR.AA", "DE.CM"], "CIS": ["5", "8"] },
+  "riskMatrix": [
+    { "scenario": "Audit sample lacks approval", "likelihood": 3, "impact": 4, "treatment": "Require ticket references and manager approval before provisioning." },
+    { "scenario": "Monitoring coverage incomplete", "likelihood": 3, "impact": 5, "treatment": "Maintain SIEM source inventory with service criticality." }
+  ],
+  "implementationGuide": ["Define system boundaries.", "Map trust criteria to control owners.", "Automate evidence collection and sampling."],
+  "automatedChecks": ["MFA compliance", "Termination SLA", "Alert evidence completeness"],
+  "devsecopsExamples": ["Change management evidence from pull requests", "Automated access sampling exports"],
+  "aiAssistant": {
+    "role": "A SOC 2 audit assistant that drafts control descriptions and validates evidence completeness.",
+    "starterPrompts": ["Write a CC6.1 control narrative", "Find missing evidence", "Explain this exception"],
+    "guardrails": ["Never create fake samples", "Include period covered", "Flag unsupported claims"]
+  },
+  "learningObjectives": ["Understand trust services criteria.", "Collect control evidence.", "Prepare audit narratives."],
+  "assessmentQuestions": [
+    { "question": "Can access samples be traced to approvals?", "answer": "Samples need requester, approver, date, and business justification." },
+    { "question": "Are alert investigations retained?", "answer": "Cases should show triage, action, and closure." }
+  ]
+}

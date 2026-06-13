@@ -1,0 +1,68 @@
+{
+  "id": "mitre-attack",
+  "name": "MITRE ATT&CK",
+  "version": "Enterprise",
+  "category": "Threat Intelligence",
+  "owner": "Detection Engineering",
+  "tags": ["tactics", "techniques", "detections", "purple team"],
+  "executiveSummary": "MITRE ATT&CK models adversary behavior as tactics and techniques so teams can design detections, validate coverage, and prioritize defenses.",
+  "architecture": {
+    "nodes": [
+      { "id": "intel", "label": "Threat Intel", "layer": "Strategy" },
+      { "id": "telemetry", "label": "Telemetry Sources", "layer": "Platform" },
+      { "id": "detections", "label": "Detection Logic", "layer": "Controls" },
+      { "id": "coverage", "label": "Coverage Heatmap", "layer": "Evidence" }
+    ],
+    "edges": [{ "from": "intel", "to": "telemetry" }, { "from": "telemetry", "to": "detections" }, { "from": "detections", "to": "coverage" }]
+  },
+  "controls": [
+    {
+      "id": "ATTACK-T1078",
+      "title": "Valid Accounts",
+      "domain": "Detection Engineering",
+      "severity": "Critical",
+      "maturity": "Managed",
+      "owner": "SOC",
+      "summary": "Detect and respond to adversary use of legitimate accounts across identity providers, endpoints, and cloud platforms.",
+      "evidence": ["Detection rule", "Test results", "Investigation playbook"],
+      "mappings": { "NIST": ["DE.CM"], "SOC2": ["CC7.2"], "CIS": ["6"] },
+      "implementation": ["Collect identity logs", "Detect impossible travel", "Correlate privilege changes"],
+      "automatedChecks": ["Rule test pass rate", "Telemetry source freshness"],
+      "devsecopsExamples": ["Detection-as-code unit tests for identity analytics"],
+      "aiPrompts": ["Explain why this sign-in is suspicious using ATT&CK context."]
+    },
+    {
+      "id": "ATTACK-T1059",
+      "title": "Command and Scripting Interpreter",
+      "domain": "Endpoint Security",
+      "severity": "High",
+      "maturity": "Optimized",
+      "owner": "Endpoint Security",
+      "summary": "Monitor script execution behavior and block suspicious command interpreters used for execution and persistence.",
+      "evidence": ["EDR policy", "Sigma rule", "Purple team validation"],
+      "mappings": { "NIST": ["DE.CM"], "CIS": ["10"], "ISO": ["A.8.16"] },
+      "implementation": ["Enable process telemetry", "Block risky scripts", "Validate detections with emulation"],
+      "automatedChecks": ["Detect unsigned script execution", "Validate rule coverage by OS"],
+      "devsecopsExamples": ["Run atomic tests in a controlled lab pipeline"],
+      "aiPrompts": ["Convert this suspicious command line into a detection hypothesis."]
+    }
+  ],
+  "complianceMapping": { "NIST CSF": ["DE.CM", "RS.AN"], "SOC2": ["CC7"], "CIS": ["8", "10"] },
+  "riskMatrix": [
+    { "scenario": "Credential misuse goes undetected", "likelihood": 4, "impact": 5, "treatment": "Improve identity telemetry and behavioral detections." },
+    { "scenario": "Script execution blind spot", "likelihood": 3, "impact": 4, "treatment": "Enable EDR command-line capture and test rules." }
+  ],
+  "implementationGuide": ["Select top threats by business relevance.", "Map telemetry to techniques.", "Test detection coverage with purple-team exercises."],
+  "automatedChecks": ["Technique coverage", "Rule test status", "Telemetry freshness", "False positive backlog"],
+  "devsecopsExamples": ["Detection rule pull requests", "ATT&CK coverage dashboards", "Atomic test automation"],
+  "aiAssistant": {
+    "role": "A detection copilot that maps alerts to ATT&CK techniques and creates testable detection hypotheses.",
+    "starterPrompts": ["Map this alert to ATT&CK", "Find telemetry gaps", "Draft a Sigma rule"],
+    "guardrails": ["Label hypotheses", "Avoid exposing IOCs from restricted cases", "Require analyst approval"]
+  },
+  "learningObjectives": ["Understand tactics and techniques.", "Build coverage maps.", "Validate detections with tests."],
+  "assessmentQuestions": [
+    { "question": "Are detections mapped to specific techniques?", "answer": "Mappings should include tactic, technique, telemetry, and rule owner." },
+    { "question": "Are detections tested continuously?", "answer": "Use lab validation, rule tests, and documented outcomes." }
+  ]
+}

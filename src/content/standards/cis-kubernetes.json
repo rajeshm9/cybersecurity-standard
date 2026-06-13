@@ -1,0 +1,278 @@
+{
+  "id": "cis-kubernetes",
+  "name": "CIS Kubernetes Benchmark",
+  "version": "Kubernetes 2.0.1",
+  "category": "Engineering",
+  "owner": "Platform Security",
+  "tags": ["cis benchmark", "kubernetes", "k8s", "hardening", "containers"],
+  "executiveSummary": "The CIS Kubernetes Benchmark provides prescriptive hardening recommendations for Kubernetes control plane components, etcd, worker nodes, authentication, authorization, logging, and cluster security policies.",
+  "architecture": {
+    "nodes": [
+      { "id": "cluster-scope", "label": "Cluster Scope", "layer": "Strategy" },
+      { "id": "control-plane", "label": "Control Plane and etcd", "layer": "Platform" },
+      { "id": "worker-policy", "label": "Worker Nodes and Policies", "layer": "Controls" },
+      { "id": "scan-evidence", "label": "Benchmark Evidence", "layer": "Evidence" }
+    ],
+    "edges": [
+      { "from": "cluster-scope", "to": "control-plane" },
+      { "from": "control-plane", "to": "worker-policy" },
+      { "from": "worker-policy", "to": "scan-evidence" }
+    ]
+  },
+  "controls": [
+    {
+      "id": "CIS-K8S-01",
+      "title": "Control Plane Component Configuration",
+      "domain": "Control Plane",
+      "severity": "Critical",
+      "maturity": "Managed",
+      "owner": "Kubernetes Platform Team",
+      "summary": "Harden API server, controller manager, scheduler, and related control plane component settings to reduce unauthorized access and unsafe defaults.",
+      "evidence": ["API server manifest or managed control plane settings", "Controller manager configuration", "Scheduler configuration", "Benchmark scan output"],
+      "mappings": { "CIS Controls": ["CIS-04", "CIS-06", "CIS-08"], "NIST": ["PR.PS", "PR.AA", "DE.CM"], "ISO": ["A.8.9", "A.8.15"] },
+      "implementation": ["Review API server admission, audit, authorization, and TLS settings", "Restrict insecure and anonymous access", "Harden controller manager and scheduler exposed endpoints"],
+      "automatedChecks": ["Run kube-bench or equivalent CIS Kubernetes scan", "Detect anonymous API access", "Check insecure ports and weak TLS settings"],
+      "devsecopsExamples": ["Validate kubeadm or cluster API configuration before cluster creation"],
+      "aiPrompts": ["Review these control plane flags and explain the highest-risk CIS Kubernetes failures."]
+    },
+    {
+      "id": "CIS-K8S-02",
+      "title": "Control Plane File Permissions",
+      "domain": "Control Plane",
+      "severity": "High",
+      "maturity": "Managed",
+      "owner": "Kubernetes Platform Team",
+      "summary": "Protect control plane manifests, kubeconfig files, certificates, and keys with restrictive ownership and file permissions.",
+      "evidence": ["File permission scan", "Node filesystem audit", "Configuration management baseline"],
+      "mappings": { "CIS Controls": ["CIS-04", "CIS-06"], "NIST": ["PR.AA", "PR.PS"], "ISO": ["A.5.15", "A.8.9"] },
+      "implementation": ["Set restrictive ownership on Kubernetes configuration files", "Restrict certificate and key material access", "Monitor unauthorized permission drift"],
+      "automatedChecks": ["Check manifest file modes", "Check kubeconfig ownership", "Detect readable private keys"],
+      "devsecopsExamples": ["Apply node hardening checks in image build and bootstrap pipelines"],
+      "aiPrompts": ["Summarize Kubernetes file permission findings and produce remediation commands."]
+    },
+    {
+      "id": "CIS-K8S-03",
+      "title": "etcd Configuration and Protection",
+      "domain": "Datastore Security",
+      "severity": "Critical",
+      "maturity": "Managed",
+      "owner": "Platform Reliability",
+      "summary": "Secure etcd using TLS, authentication, backup protection, and restricted access because it stores Kubernetes cluster state and secrets.",
+      "evidence": ["etcd TLS configuration", "etcd access policy", "Encrypted backup evidence", "Snapshot restore test"],
+      "mappings": { "CIS Controls": ["CIS-03", "CIS-04", "CIS-11"], "NIST": ["PR.DS", "RC.RP"], "ISO": ["A.8.13", "A.8.24"] },
+      "implementation": ["Require client and peer TLS", "Restrict etcd network access", "Encrypt and test etcd backups"],
+      "automatedChecks": ["Detect unauthenticated etcd access", "Validate TLS certificate settings", "Check backup encryption and restore cadence"],
+      "devsecopsExamples": ["Block cluster bootstrap if etcd encryption or TLS settings are missing"],
+      "aiPrompts": ["Assess etcd exposure and identify recovery gaps from this cluster evidence."]
+    },
+    {
+      "id": "CIS-K8S-04",
+      "title": "Authentication and Authorization",
+      "domain": "Identity",
+      "severity": "Critical",
+      "maturity": "Managed",
+      "owner": "Identity and Platform Security",
+      "summary": "Use strong authentication, RBAC, admission controls, and least-privilege authorization for Kubernetes users, services, and workloads.",
+      "evidence": ["RBAC role review", "ClusterRoleBinding export", "OIDC or IAM integration evidence", "Admission controller configuration"],
+      "mappings": { "CIS Controls": ["CIS-05", "CIS-06"], "NIST": ["PR.AA"], "ISO": ["A.5.15", "A.5.16"] },
+      "implementation": ["Disable insecure authentication paths", "Use RBAC and least privilege", "Review cluster-admin bindings and service account tokens"],
+      "automatedChecks": ["Find cluster-admin grants", "Detect anonymous access", "Flag privileged service accounts"],
+      "devsecopsExamples": ["Require RBAC diff review for namespace and application deployments"],
+      "aiPrompts": ["Explain risky Kubernetes RBAC grants and recommend least-privilege replacements."]
+    },
+    {
+      "id": "CIS-K8S-05",
+      "title": "Audit Logging and Monitoring",
+      "domain": "Monitoring",
+      "severity": "High",
+      "maturity": "Managed",
+      "owner": "Security Operations",
+      "summary": "Enable Kubernetes audit logging and monitor security-relevant activity such as privilege changes, admission denials, and suspicious API usage.",
+      "evidence": ["Audit policy", "Log ingestion dashboard", "Detection rules", "Alert review records"],
+      "mappings": { "CIS Controls": ["CIS-08", "CIS-13"], "NIST": ["DE.CM"], "ISO": ["A.8.15", "A.8.16"] },
+      "implementation": ["Define an audit policy", "Ship API audit logs to centralized monitoring", "Create detections for high-risk API events"],
+      "automatedChecks": ["Verify audit logs are enabled", "Detect missing log ingestion", "Alert on privileged RBAC changes"],
+      "devsecopsExamples": ["Generate detections for sensitive Kubernetes API operations"],
+      "aiPrompts": ["Map Kubernetes audit events to likely incident response actions."]
+    },
+    {
+      "id": "CIS-K8S-06",
+      "title": "Worker Node File Permissions",
+      "domain": "Node Security",
+      "severity": "High",
+      "maturity": "Managed",
+      "owner": "Platform Reliability",
+      "summary": "Restrict kubelet, proxy, CNI, certificate, and node configuration files so local compromise cannot easily become cluster compromise.",
+      "evidence": ["Worker node benchmark scan", "Node hardening baseline", "Configuration drift report"],
+      "mappings": { "CIS Controls": ["CIS-04", "CIS-10"], "NIST": ["PR.PS"], "ISO": ["A.8.9"] },
+      "implementation": ["Harden kubelet and proxy configuration file permissions", "Restrict CNI config access", "Monitor node drift"],
+      "automatedChecks": ["Check kubelet config ownership", "Detect writable Kubernetes directories", "Validate certificate file permissions"],
+      "devsecopsExamples": ["Bake node file permission checks into managed node images"],
+      "aiPrompts": ["Create a node hardening remediation plan from these file permission failures."]
+    },
+    {
+      "id": "CIS-K8S-07",
+      "title": "Kubelet Configuration",
+      "domain": "Node Security",
+      "severity": "Critical",
+      "maturity": "Managed",
+      "owner": "Kubernetes Platform Team",
+      "summary": "Harden kubelet authentication, authorization, TLS, read-only access, certificate rotation, and runtime settings.",
+      "evidence": ["Kubelet configuration", "Node benchmark report", "Certificate rotation evidence"],
+      "mappings": { "CIS Controls": ["CIS-04", "CIS-06", "CIS-10"], "NIST": ["PR.AA", "PR.PS"], "ISO": ["A.8.9"] },
+      "implementation": ["Disable anonymous kubelet access", "Require webhook authorization where applicable", "Enable certificate rotation and secure TLS settings"],
+      "automatedChecks": ["Detect read-only kubelet port exposure", "Check anonymous auth setting", "Validate kubelet authorization mode"],
+      "devsecopsExamples": ["Validate kubelet configuration in node group rollout pipelines"],
+      "aiPrompts": ["Review kubelet settings and rank findings by cluster takeover risk."]
+    },
+    {
+      "id": "CIS-K8S-08",
+      "title": "RBAC and Service Account Governance",
+      "domain": "Cluster Policy",
+      "severity": "Critical",
+      "maturity": "Managed",
+      "owner": "Platform Security",
+      "summary": "Limit service account token exposure, remove excessive RBAC privileges, and govern namespace access through least privilege.",
+      "evidence": ["RBAC inventory", "Service account review", "Namespace access matrix"],
+      "mappings": { "CIS Controls": ["CIS-05", "CIS-06", "CIS-16"], "NIST": ["PR.AA"], "ISO": ["A.5.15"] },
+      "implementation": ["Disable unnecessary default service account token mounting", "Review wildcard and cluster-admin permissions", "Use namespace-scoped roles where possible"],
+      "automatedChecks": ["Find automounted default tokens", "Detect wildcard RBAC permissions", "Flag cluster-wide grants to workload service accounts"],
+      "devsecopsExamples": ["Fail pull requests that create broad ClusterRoleBindings"],
+      "aiPrompts": ["Convert this RBAC export into least-privilege recommendations."]
+    },
+    {
+      "id": "CIS-K8S-09",
+      "title": "Pod Security and Admission Controls",
+      "domain": "Workload Security",
+      "severity": "Critical",
+      "maturity": "Managed",
+      "owner": "Application Platform",
+      "summary": "Use Pod Security Standards, admission controls, and workload policy to prevent privileged, host-level, or unsafe container configurations.",
+      "evidence": ["Pod Security Admission labels", "Admission policy results", "Privileged workload exceptions"],
+      "mappings": { "CIS Controls": ["CIS-04", "CIS-16"], "NIST": ["PR.PS"], "ISO": ["A.8.9", "A.8.25"] },
+      "implementation": ["Enforce restricted or baseline Pod Security Standards by namespace", "Control privileged containers and host namespaces", "Require documented exceptions"],
+      "automatedChecks": ["Detect privileged pods", "Find hostPath mounts", "Check namespace Pod Security labels"],
+      "devsecopsExamples": ["Run policy-as-code checks with admission policies and CI manifests"],
+      "aiPrompts": ["Explain why this Kubernetes workload violates Pod Security Standards and suggest safer settings."]
+    },
+    {
+      "id": "CIS-K8S-10",
+      "title": "Network Policies and CNI Security",
+      "domain": "Network Security",
+      "severity": "High",
+      "maturity": "Managed",
+      "owner": "Network and Platform Security",
+      "summary": "Constrain pod-to-pod, ingress, and egress communication with supported CNI capabilities and namespace-level network policies.",
+      "evidence": ["NetworkPolicy inventory", "CNI configuration", "Ingress and egress policy review"],
+      "mappings": { "CIS Controls": ["CIS-12", "CIS-13"], "NIST": ["PR.IR", "DE.CM"], "ISO": ["A.8.20", "A.8.22"] },
+      "implementation": ["Deploy a NetworkPolicy-capable CNI", "Apply default-deny policies for sensitive namespaces", "Review egress paths to external services"],
+      "automatedChecks": ["Find namespaces without NetworkPolicies", "Detect unrestricted ingress", "Flag broad egress rules"],
+      "devsecopsExamples": ["Require network policy manifests for new production namespaces"],
+      "aiPrompts": ["Review these NetworkPolicies and identify lateral movement paths."]
+    },
+    {
+      "id": "CIS-K8S-11",
+      "title": "Secrets Management",
+      "domain": "Data Security",
+      "severity": "Critical",
+      "maturity": "Managed",
+      "owner": "Platform Security",
+      "summary": "Protect Kubernetes secrets through encryption at rest, access control, rotation, and careful workload exposure.",
+      "evidence": ["EncryptionConfiguration", "Secret access review", "Rotation records", "External secrets integration evidence"],
+      "mappings": { "CIS Controls": ["CIS-03", "CIS-06"], "NIST": ["PR.DS", "PR.AA"], "ISO": ["A.8.24"] },
+      "implementation": ["Enable secrets encryption at rest", "Restrict secret read permissions", "Rotate credentials and prefer external secret managers where appropriate"],
+      "automatedChecks": ["Detect secrets readable by broad subjects", "Check encryption provider configuration", "Find secrets mounted into unnecessary pods"],
+      "devsecopsExamples": ["Block Kubernetes Secret manifests containing plaintext credentials in repositories"],
+      "aiPrompts": ["Analyze Kubernetes secret exposure and recommend rotation priorities."]
+    },
+    {
+      "id": "CIS-K8S-12",
+      "title": "General Kubernetes Policy and Lifecycle",
+      "domain": "Governance",
+      "severity": "Medium",
+      "maturity": "Managed",
+      "owner": "Cloud Governance",
+      "summary": "Maintain cluster lifecycle governance covering supported Kubernetes versions, benchmark exceptions, namespace ownership, and periodic reassessment.",
+      "evidence": ["Cluster inventory", "Version support report", "Exception register", "Benchmark reassessment schedule"],
+      "mappings": { "CIS Controls": ["CIS-01", "CIS-04", "CIS-15"], "NIST": ["GV.OC", "ID.AM"], "ISO": ["A.5.9", "A.5.36"] },
+      "implementation": ["Track cluster ownership and version", "Set remediation owners for benchmark failures", "Review exceptions and cluster posture periodically"],
+      "automatedChecks": ["Find unsupported Kubernetes versions", "Detect clusters without owner", "Track benchmark failure age"],
+      "devsecopsExamples": ["Require cluster ownership, environment, and data classification metadata"],
+      "aiPrompts": ["Create an executive Kubernetes benchmark posture summary from scan and exception data."]
+    }
+  ],
+  "checklistScoring": {
+    "method": "Each Kubernetes benchmark domain becomes one checklist row. Yes earns 100% of points, Partial earns 50%, No earns 0%, and N/A is excluded from possible points. Severity weighting reflects cluster compromise and data exposure impact.",
+    "statuses": [
+      { "value": "yes", "label": "Yes", "multiplier": 1 },
+      { "value": "partial", "label": "Partial", "multiplier": 0.5 },
+      { "value": "no", "label": "No", "multiplier": 0 },
+      { "value": "na", "label": "N/A", "multiplier": null }
+    ],
+    "severityPoints": {
+      "Critical": 25,
+      "High": 20,
+      "Medium": 15,
+      "Low": 10
+    },
+    "scoreBands": [
+      { "min": 90, "label": "Hardened" },
+      { "min": 75, "label": "Mostly Hardened" },
+      { "min": 50, "label": "Partially Hardened" },
+      { "min": 0, "label": "Needs Hardening" }
+    ]
+  },
+  "complianceMapping": {
+    "CIS Controls": ["CIS-01", "CIS-03", "CIS-04", "CIS-05", "CIS-06", "CIS-08", "CIS-10", "CIS-11", "CIS-12", "CIS-13", "CIS-16"],
+    "NIST CSF": ["GV", "ID.AM", "PR.AA", "PR.DS", "PR.PS", "DE.CM", "RS.AN"],
+    "ISO 27001": ["A.5.9", "A.5.15", "A.8.9", "A.8.15", "A.8.20", "A.8.24", "A.8.25"],
+    "MITRE ATT&CK": ["Privilege Escalation", "Defense Evasion", "Credential Access", "Lateral Movement"]
+  },
+  "riskMatrix": [
+    { "scenario": "Over-privileged Kubernetes service account enables cluster takeover", "likelihood": 4, "impact": 5, "treatment": "Remove broad RBAC grants, disable unnecessary token mounting, and review service account use." },
+    { "scenario": "Exposed kubelet or API server allows unauthorized control plane access", "likelihood": 3, "impact": 5, "treatment": "Enforce authentication, authorization, TLS, and restricted network access." },
+    { "scenario": "Privileged workload escapes container isolation", "likelihood": 3, "impact": 5, "treatment": "Enforce Pod Security Standards and admission controls with documented exceptions." },
+    { "scenario": "Unencrypted secrets are exposed through etcd or broad RBAC", "likelihood": 3, "impact": 5, "treatment": "Enable secrets encryption, restrict secret access, and rotate exposed credentials." }
+  ],
+  "implementationGuide": [
+    "Confirm whether the cluster is self-managed or managed by a cloud provider before applying control plane checks.",
+    "Run a CIS Kubernetes Benchmark scanner such as kube-bench or an equivalent tool appropriate for the cluster type.",
+    "Prioritize Critical and High findings for API server, kubelet, RBAC, secrets, etcd, and privileged workloads.",
+    "Track managed-service exceptions separately because some control plane settings may be provider owned.",
+    "Reassess after Kubernetes upgrades, node image rollouts, and policy engine changes."
+  ],
+  "automatedChecks": [
+    "kube-bench or equivalent benchmark scan status",
+    "API server authentication and authorization checks",
+    "etcd TLS and backup validation",
+    "Kubelet anonymous access and read-only port checks",
+    "RBAC cluster-admin and wildcard permission detection",
+    "Pod Security Standards coverage",
+    "NetworkPolicy coverage by namespace",
+    "Secrets encryption and broad secret-reader checks",
+    "Unsupported Kubernetes version detection"
+  ],
+  "devsecopsExamples": [
+    "Run manifest policy checks in CI/CD before deployment.",
+    "Use admission policies to block privileged pods and broad RBAC.",
+    "Scan node images and cluster bootstrap configuration before rollout.",
+    "Generate Kubernetes benchmark remediation tickets from scanner output.",
+    "Attach cluster ownership and data classification metadata to platform inventory."
+  ],
+  "aiAssistant": {
+    "role": "A Kubernetes hardening advisor that maps benchmark scan output, cluster configuration, RBAC exports, and workload manifests to prioritized CIS Kubernetes remediation work.",
+    "starterPrompts": ["Prioritize Kubernetes benchmark failures", "Explain this kube-bench result", "Review RBAC and pod security exceptions"],
+    "guardrails": ["Do not expose kubeconfig secrets or tokens", "Separate managed-service responsibility from customer responsibility", "Mark provider-owned settings as exceptions when applicable", "Cite benchmark evidence and cluster scope"]
+  },
+  "learningObjectives": [
+    "Understand the major CIS Kubernetes Benchmark hardening areas.",
+    "Differentiate self-managed and managed-service responsibility for control plane settings.",
+    "Assess kubelet, RBAC, Pod Security, secrets, logging, and network policy posture.",
+    "Use benchmark scanner output as evidence for checklist scoring."
+  ],
+  "assessmentQuestions": [
+    { "question": "Has the cluster been scanned against the appropriate CIS Kubernetes Benchmark profile?", "answer": "Use a profile matching the distribution or managed service, such as generic Kubernetes, EKS, AKS, GKE, OpenShift, or OKE." },
+    { "question": "Are provider-owned benchmark failures tracked as managed-service exceptions?", "answer": "Managed clusters may not expose every control plane setting, so exceptions should identify owner, reason, and compensating control." },
+    { "question": "Are Critical findings for API server, kubelet, RBAC, secrets, and privileged workloads remediated first?", "answer": "These areas have the highest likelihood of cluster compromise or sensitive data exposure." }
+  ]
+}

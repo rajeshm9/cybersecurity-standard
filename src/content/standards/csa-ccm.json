@@ -1,0 +1,68 @@
+{
+  "id": "csa-ccm",
+  "name": "CSA Cloud Controls Matrix",
+  "version": "v4",
+  "category": "Cloud",
+  "owner": "Cloud Security",
+  "tags": ["cloud", "shared responsibility", "saas", "iaas", "paas"],
+  "executiveSummary": "CSA CCM provides a cloud-native control framework for evaluating cloud providers, platforms, workloads, data protection, and shared responsibility.",
+  "architecture": {
+    "nodes": [
+      { "id": "shared", "label": "Shared Responsibility", "layer": "Strategy" },
+      { "id": "landing", "label": "Cloud Landing Zones", "layer": "Platform" },
+      { "id": "guardrails", "label": "Cloud Guardrails", "layer": "Controls" },
+      { "id": "assurance", "label": "Cloud Assurance Evidence", "layer": "Evidence" }
+    ],
+    "edges": [{ "from": "shared", "to": "landing" }, { "from": "landing", "to": "guardrails" }, { "from": "guardrails", "to": "assurance" }]
+  },
+  "controls": [
+    {
+      "id": "CCM-IAM-12",
+      "title": "Cloud Identity and Access",
+      "domain": "Identity",
+      "severity": "Critical",
+      "maturity": "Managed",
+      "owner": "Cloud Platform",
+      "summary": "Manage cloud identities, federation, privileged access, and service accounts with least privilege.",
+      "evidence": ["Cloud IAM policy", "Privileged role report", "Federation settings"],
+      "mappings": { "NIST": ["PR.AA"], "ISO": ["A.5.15"], "SOC2": ["CC6.2"] },
+      "implementation": ["Use centralized federation", "Prefer short-lived credentials", "Review privileged roles"],
+      "automatedChecks": ["Detect wildcard admin policies", "Find long-lived access keys"],
+      "devsecopsExamples": ["IAM policy linting in infrastructure pull requests"],
+      "aiPrompts": ["Rewrite this cloud IAM policy to least privilege."]
+    },
+    {
+      "id": "CCM-IVS-06",
+      "title": "Infrastructure Vulnerability Management",
+      "domain": "Vulnerability Management",
+      "severity": "High",
+      "maturity": "Optimized",
+      "owner": "Cloud Security",
+      "summary": "Continuously scan cloud workloads, images, serverless functions, and managed services for exploitable vulnerabilities.",
+      "evidence": ["Cloud scanner report", "Patch SLA", "Exception register"],
+      "mappings": { "CIS": ["7"], "PCI DSS": ["6"], "OWASP": ["A06"] },
+      "implementation": ["Scan images pre-deploy", "Prioritize internet-facing assets", "Track SLA exceptions"],
+      "automatedChecks": ["Critical CVE in running workload", "Unpatched public VM"],
+      "devsecopsExamples": ["Container image admission control based on CVE policy"],
+      "aiPrompts": ["Prioritize cloud vulnerabilities by exposure and business criticality."]
+    }
+  ],
+  "complianceMapping": { "NIST CSF": ["PR.AA", "PR.PS"], "ISO 27001": ["A.5.15", "A.8.8"], "PCI DSS": ["6", "7"] },
+  "riskMatrix": [
+    { "scenario": "Overprivileged cloud role", "likelihood": 4, "impact": 5, "treatment": "Enforce least privilege and short-lived access." },
+    { "scenario": "Public vulnerable workload", "likelihood": 3, "impact": 5, "treatment": "Block deployment or isolate until patched." }
+  ],
+  "implementationGuide": ["Define shared responsibility by service model.", "Codify guardrails in landing zones.", "Continuously monitor posture and drift."],
+  "automatedChecks": ["Public exposure", "IAM privilege", "Encryption coverage", "Vulnerability SLA"],
+  "devsecopsExamples": ["Cloud policy-as-code", "Admission controllers", "Repository cloud posture scorecards"],
+  "aiAssistant": {
+    "role": "A cloud security copilot that explains posture drift, maps cloud findings to CCM, and drafts guardrail policies.",
+    "starterPrompts": ["Map these cloud findings to CCM", "Write a least-privilege policy", "Explain shared responsibility"],
+    "guardrails": ["Do not reveal cloud secrets", "Validate provider context", "Prefer preventive controls"]
+  },
+  "learningObjectives": ["Understand cloud shared responsibility.", "Apply guardrails to landing zones.", "Automate cloud evidence."],
+  "assessmentQuestions": [
+    { "question": "Are cloud guardrails deployed as policy-as-code?", "answer": "Guardrails should be versioned, tested, and monitored." },
+    { "question": "Are privileged cloud identities reviewed?", "answer": "Review cadence and exception evidence should be visible." }
+  ]
+}

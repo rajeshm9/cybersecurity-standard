@@ -1,0 +1,68 @@
+{
+  "id": "owasp",
+  "name": "OWASP Application Security",
+  "version": "Top 10 / ASVS",
+  "category": "Engineering",
+  "owner": "Product Security",
+  "tags": ["application security", "secure coding", "api", "asvs"],
+  "executiveSummary": "OWASP guidance helps product teams design, build, test, and operate secure applications and APIs using pragmatic risk categories and verification requirements.",
+  "architecture": {
+    "nodes": [
+      { "id": "threats", "label": "App Threat Model", "layer": "Strategy" },
+      { "id": "pipeline", "label": "Secure SDLC Pipeline", "layer": "Platform" },
+      { "id": "tests", "label": "SAST/DAST/SCA/API Tests", "layer": "Controls" },
+      { "id": "findings", "label": "Findings and SLAs", "layer": "Evidence" }
+    ],
+    "edges": [{ "from": "threats", "to": "pipeline" }, { "from": "pipeline", "to": "tests" }, { "from": "tests", "to": "findings" }]
+  },
+  "controls": [
+    {
+      "id": "OWASP-A01",
+      "title": "Broken Access Control",
+      "domain": "Application Security",
+      "severity": "Critical",
+      "maturity": "Managed",
+      "owner": "Product Engineering",
+      "summary": "Enforce server-side authorization for every protected action and object.",
+      "evidence": ["Authorization design", "Security test cases", "Code review records"],
+      "mappings": { "NIST": ["PR.AA"], "ISO": ["A.8.3"], "SOC2": ["CC6.6"] },
+      "implementation": ["Centralize authorization", "Deny by default", "Test object-level authorization"],
+      "automatedChecks": ["API authorization tests", "Route guard coverage"],
+      "devsecopsExamples": ["Pull request checks for missing authorization middleware"],
+      "aiPrompts": ["Review this endpoint for authorization bypass risks."]
+    },
+    {
+      "id": "OWASP-A06",
+      "title": "Vulnerable and Outdated Components",
+      "domain": "Vulnerability Management",
+      "severity": "High",
+      "maturity": "Managed",
+      "owner": "AppSec",
+      "summary": "Identify and remediate vulnerable dependencies, containers, and third-party packages.",
+      "evidence": ["SCA report", "Dependency policy", "Remediation SLA dashboard"],
+      "mappings": { "CIS": ["7"], "NIST": ["PR.PS"], "ISO": ["A.8.8"] },
+      "implementation": ["Generate SBOMs", "Scan dependencies", "Patch critical packages quickly"],
+      "automatedChecks": ["Block critical exploitable CVEs", "Detect unsupported runtimes"],
+      "devsecopsExamples": ["Dependabot or Renovate pull requests with SCA gates"],
+      "aiPrompts": ["Prioritize dependency findings by exploitability and exposure."]
+    }
+  ],
+  "complianceMapping": { "NIST CSF": ["PR.AA", "PR.PS"], "ISO 27001": ["A.8.3", "A.8.8"], "SOC2": ["CC6", "CC8"] },
+  "riskMatrix": [
+    { "scenario": "Tenant data exposure", "likelihood": 3, "impact": 5, "treatment": "Add object-level authorization tests and centralized policy enforcement." },
+    { "scenario": "Exploitable dependency in production", "likelihood": 4, "impact": 4, "treatment": "Automate SCA gates and emergency patch workflows." }
+  ],
+  "implementationGuide": ["Define secure SDLC requirements.", "Use threat modeling for risky features.", "Automate security tests in CI/CD."],
+  "automatedChecks": ["SAST", "SCA", "Secrets scanning", "API authorization tests", "DAST"],
+  "devsecopsExamples": ["Security champions workflow", "Threat model as Markdown", "SBOM generated per release"],
+  "aiAssistant": {
+    "role": "An application security assistant that reviews design risks, explains findings, and proposes secure code patterns.",
+    "starterPrompts": ["Threat model this API", "Explain this SAST finding", "Draft a secure coding checklist"],
+    "guardrails": ["Do not generate exploit instructions for live systems", "Prefer defensive guidance", "Require human review"]
+  },
+  "learningObjectives": ["Understand OWASP risk categories.", "Apply ASVS-style verification.", "Integrate AppSec into delivery."],
+  "assessmentQuestions": [
+    { "question": "Are authorization tests included for sensitive APIs?", "answer": "Tests should cover tenant boundaries and privilege levels." },
+    { "question": "Are critical dependency issues blocked before release?", "answer": "CI gates should enforce severity and exploitability policy." }
+  ]
+}

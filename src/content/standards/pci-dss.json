@@ -1,0 +1,68 @@
+{
+  "id": "pci-dss",
+  "name": "PCI DSS",
+  "version": "4.0.1",
+  "category": "Audit",
+  "owner": "Payments Security",
+  "tags": ["cardholder data", "payments", "segmentation", "logging"],
+  "executiveSummary": "PCI DSS protects cardholder data through secure network architecture, strong access control, vulnerability management, monitoring, and governance.",
+  "architecture": {
+    "nodes": [
+      { "id": "scope", "label": "Cardholder Data Scope", "layer": "Strategy" },
+      { "id": "cde", "label": "CDE Segments", "layer": "Platform" },
+      { "id": "requirements", "label": "PCI Requirements", "layer": "Controls" },
+      { "id": "roc", "label": "ROC/SAQ Evidence", "layer": "Evidence" }
+    ],
+    "edges": [{ "from": "scope", "to": "cde" }, { "from": "cde", "to": "requirements" }, { "from": "requirements", "to": "roc" }]
+  },
+  "controls": [
+    {
+      "id": "PCI-01",
+      "title": "Network Security Controls",
+      "domain": "Network Security",
+      "severity": "Critical",
+      "maturity": "Managed",
+      "owner": "Network Security",
+      "summary": "Install, manage, and validate network security controls that protect cardholder data environments.",
+      "evidence": ["Firewall ruleset review", "Segmentation test", "Network diagram"],
+      "mappings": { "NIST": ["PR.PS"], "ISO": ["A.8.20"], "CIS": ["12"] },
+      "implementation": ["Document CDE boundaries", "Restrict ingress and egress", "Review rules every six months"],
+      "automatedChecks": ["Detect any-any rules", "Compare rules to approved flows"],
+      "devsecopsExamples": ["Network policy tests before Kubernetes deployment"],
+      "aiPrompts": ["Review firewall changes for PCI scope impact."]
+    },
+    {
+      "id": "PCI-10",
+      "title": "Log and Monitor Access",
+      "domain": "Monitoring",
+      "severity": "High",
+      "maturity": "Managed",
+      "owner": "Security Operations",
+      "summary": "Log and monitor access to system components and cardholder data to detect suspicious behavior.",
+      "evidence": ["Audit log settings", "Daily review evidence", "Time sync configuration"],
+      "mappings": { "SOC2": ["CC7.2"], "ISO": ["A.8.15"], "NIST": ["DE.CM"] },
+      "implementation": ["Enable audit trails", "Centralize logs", "Review daily security events"],
+      "automatedChecks": ["Detect disabled logging", "Validate time synchronization"],
+      "devsecopsExamples": ["Block payment service releases without audit events"],
+      "aiPrompts": ["Summarize payment access anomalies for daily review."]
+    }
+  ],
+  "complianceMapping": { "NIST CSF": ["PR.PS", "DE.CM"], "ISO 27001": ["A.8.20", "A.8.15"], "SOC2": ["CC7"] },
+  "riskMatrix": [
+    { "scenario": "CDE segmentation failure", "likelihood": 3, "impact": 5, "treatment": "Retest segmentation and restrict unauthorized routes." },
+    { "scenario": "Payment log tampering", "likelihood": 2, "impact": 5, "treatment": "Use immutable logging and monitored admin access." }
+  ],
+  "implementationGuide": ["Reduce PCI scope aggressively.", "Maintain network diagrams and data flows.", "Automate evidence for recurring controls."],
+  "automatedChecks": ["CDE exposure", "Firewall drift", "Logging enabled", "Quarterly scan status"],
+  "devsecopsExamples": ["Payment service threat model gates", "SAST and dependency scans for CDE code"],
+  "aiAssistant": {
+    "role": "A PCI compliance analyst that tracks CDE scope, requirement status, and evidence readiness.",
+    "starterPrompts": ["Identify PCI scope changes", "Prepare requirement 10 evidence", "Explain segmentation risk"],
+    "guardrails": ["Do not store PAN", "Mask sensitive values", "Escalate scope uncertainty"]
+  },
+  "learningObjectives": ["Understand CDE scoping.", "Apply PCI requirements.", "Prepare assessment evidence."],
+  "assessmentQuestions": [
+    { "question": "Is the CDE network diagram current?", "answer": "It should match deployed routes, services, and data flows." },
+    { "question": "Are payment logs protected from alteration?", "answer": "Evidence should show access restrictions and integrity controls." }
+  ]
+}

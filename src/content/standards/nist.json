@@ -1,0 +1,68 @@
+{
+  "id": "nist",
+  "name": "NIST Cybersecurity Framework",
+  "version": "2.0",
+  "category": "Governance",
+  "owner": "Cyber Risk",
+  "tags": ["govern", "identify", "protect", "detect", "respond", "recover"],
+  "executiveSummary": "NIST CSF organizes cybersecurity outcomes into a common operating model for governance, risk management, resilience, and continuous improvement.",
+  "architecture": {
+    "nodes": [
+      { "id": "gv", "label": "Governance Profile", "layer": "Strategy" },
+      { "id": "id", "label": "Risk Context", "layer": "Platform" },
+      { "id": "pr", "label": "Protect/Detect/Respond", "layer": "Controls" },
+      { "id": "metrics", "label": "Outcome Metrics", "layer": "Evidence" }
+    ],
+    "edges": [{ "from": "gv", "to": "id" }, { "from": "id", "to": "pr" }, { "from": "pr", "to": "metrics" }]
+  },
+  "controls": [
+    {
+      "id": "NIST-GV-OC",
+      "title": "Organizational Context",
+      "domain": "Governance",
+      "severity": "High",
+      "maturity": "Foundational",
+      "owner": "CISO Office",
+      "summary": "Define business objectives, stakeholders, legal drivers, risk appetite, and security accountability.",
+      "evidence": ["Risk appetite statement", "Security charter", "Stakeholder register"],
+      "mappings": { "ISO": ["Clause 4"], "SOC2": ["CC1.2"], "CSA CCM": ["GRC-01"] },
+      "implementation": ["Document risk appetite", "Map business-critical services", "Assign executive owners"],
+      "automatedChecks": ["Find systems without business owner", "Detect expired policy attestations"],
+      "devsecopsExamples": ["Require service tier and business owner in repository metadata"],
+      "aiPrompts": ["Create a NIST target profile for a payment platform."]
+    },
+    {
+      "id": "NIST-RS-MA",
+      "title": "Incident Management",
+      "domain": "Incident Response",
+      "severity": "Critical",
+      "maturity": "Managed",
+      "owner": "Security Operations",
+      "summary": "Plan, execute, communicate, and learn from cybersecurity incidents using tested response workflows.",
+      "evidence": ["IR plan", "Tabletop report", "Post-incident review"],
+      "mappings": { "ISO": ["A.5.24"], "SOC2": ["CC7.4"], "PCI DSS": ["12.10"] },
+      "implementation": ["Define severity matrix", "Run exercises", "Measure time to contain"],
+      "automatedChecks": ["Verify escalation contacts", "Detect missing postmortems"],
+      "devsecopsExamples": ["Create incident runbooks from service catalogs"],
+      "aiPrompts": ["Draft an incident brief from SIEM events and ticket history."]
+    }
+  ],
+  "complianceMapping": { "ISO 27001": ["Governance", "Incident Management"], "SOC2": ["CC1", "CC7"], "PCI DSS": ["12"] },
+  "riskMatrix": [
+    { "scenario": "No risk appetite alignment", "likelihood": 3, "impact": 5, "treatment": "Approve enterprise risk criteria and map controls to critical services." },
+    { "scenario": "Incident role confusion", "likelihood": 3, "impact": 5, "treatment": "Exercise response roles and automate paging matrices." }
+  ],
+  "implementationGuide": ["Create current and target profiles.", "Prioritize outcomes by business risk.", "Measure maturity with evidence-backed metrics."],
+  "automatedChecks": ["Service owner coverage", "Risk acceptance age", "Incident exercise cadence"],
+  "devsecopsExamples": ["Repository scorecards mapped to CSF outcomes", "Risk profile generated during architecture review"],
+  "aiAssistant": {
+    "role": "A cyber risk advisor that maps evidence to NIST outcomes and suggests target-state improvements.",
+    "starterPrompts": ["Build a NIST target profile", "Map this audit finding to CSF", "Create an executive risk narrative"],
+    "guardrails": ["Separate facts from recommendations", "Cite source controls", "Escalate high-risk ambiguity"]
+  },
+  "learningObjectives": ["Understand CSF functions and categories.", "Build current and target profiles.", "Translate evidence into outcomes."],
+  "assessmentQuestions": [
+    { "question": "Does each critical service have a CSF target profile?", "answer": "Profiles should show target outcomes and owners." },
+    { "question": "Are response plans tested at least annually?", "answer": "Use tabletop evidence and lessons learned." }
+  ]
+}
